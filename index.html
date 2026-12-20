@@ -1050,48 +1050,81 @@ export class Game {
 const context = document.createElement('canvas').getContext('2d');
 const escapeText = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;');
 
-// Fit real font metrics, using editorial soft breaks only when a word won't fit.
-const breaks = new Map(`Abend-kasse Adels-titel Aktien-gesell-schaft Aktien-index Ame-ri-ka-ner An-er-ken-nung An-ge-wohn-heit Anti-blo-ckier-sys-tem Arbeits-speicher Arbeits-zimmer Auer-ochse Auf-schwungs-phase Aus-deh-nung Ball-sport-art Bank-note Be-dräng-nis Be-grü-ßung Be-haup-tung Be-her-ber-gungs-be-trieb Be-rühmt-heit Be-stand-teil Be-wah-rung Beweg-grund Be-we-gungs-ab-lauf Be-zeich-nung Bier-sorte Brannt-wein Brett-spie-len Bri-ti-scher Brot-ein-heit Brutto-in-lands-pro-dukt Buch-ab-schnitt Bundes-kri-mi-nal-amt Bundes-nach-rich-ten-dienst Bundes-re-pu-blik Bür-ger-li-ches Christ-lich Demo-kra-ti-sche Des-oxy-ribo-nukle-in-säure Deutsch-land Deutscher Dis-junk-tion Do-ku-ment Ein-woh-ner Elek-tro-kar-dio-gramm Erd-aus-hub Erd-in-ne-ren Erd-zeit-alter Ess-ge-schirrs Europa-meis-ter-schaft Fein-ge-fühl Flä-chen-maß Flüs-sig-keit Flüs-sig-kei-ten Fre-quenz Ge-hölz-pflan-ze Ge-müts-er-re-gung Ge-o-lo-gie Ge-schenk Ge-setz-buch Gott-kö-nig Groß-mut-ter Groß-va-ter Grund-la-ge Grund-nah-rungs-mit-tel Halb-in-sel Haupt-stadt Hei-li-gen-name Him-mels-kör-per Hirsch-art Hoch-schule Horn-fä-den Hö-he-punkt In-for-ma-tion Insel-staat Inter-city Jahr-zehnt Ju-gend-li-cher Ka-len-der-ta-ges Kar-ten-werk Kilo-gramm Kinder-tages-stät-te Klei-dungs-stück Kopf-be-de-ckung Krank-heits-er-re-ger Kriegs-flot-te Land-wirt-schaft Last-kraft-wagen Lebens-lauf Le-be-we-sen Maß-ein-heit Meer-enge Me-so-zo-i-kums Milch-pro-duk-tion Mi-ne-ra-li-en Mit-tei-lung Mittel-deut-scher Mittel-eu-ro-pä-i-sche Mär-chen-ge-stalt Nach-lass Nach-mit-tag Na-trium-chlo-rid Nord-afri-ka Nord-ame-ri-ka Nord-at-lan-tik Ober-kan-te Ori-gi-nal-sound-track Ost-afri-ka Ost-see-raum Per-so-nen-kraft-wa-gen Pfer-de-stär-ke Pro-sa-er-zäh-lung Pro-test-be-we-gung Qua-drat-me-tern Quan-ti-tät Raub-vo-gel Rauch-fang Re-gio-nal-ex-press Rei-fe-prü-fung Re-pu-blik Rund-funk Rü-ben-ge-wächs Schall-plat-te Schick-sal Schlüs-sel Schrift-art Schrift-zei-chen Schul-note Schuss-waf-fe Senk-rech-te Sin-nes-or-gan Spa-ni-schen Spiel-klas-se Spiel-stein Staats-bür-ger Steu-e-rung Stopp-sig-nal Straf-ge-setz-buch Stun-den-ge-bets Sub-kul-tur Säu-ge-tier Tages-zeit Te-le-fo-nat Tier-kreis-zei-chen Tier-kör-per Ton-lei-ter Töp-fer-ma-te-ri-al Ver-an-stal-tung Ver-bin-dung Ver-dau-ung Ver-ei-ni-gung Ver-fas-sungs-ur-kun-de Ver-kaufs-stel-le Ver-kehrs-am-pel Ver-ste-hens Ver-zeich-nis Volks-grup-pe Vor-der-asi-en Was-ser-fahr-zeug Welt-meis-ter-schaft Wie-der-ein-glie-de-rung Wie-der-käu-er Wohn-sit-zes Wunsch-bild Wäh-rungs-ein-heit Zah-len-wert Zah-lungs-mit-tel Zeit-punkt Zier-strauch ab-ge-grenz-tes all-ge-mein all-ge-mei-ne alt-is-län-di-sche an-fäng-lich an-lie-gend an-schmieg-sa-mes ar-ten-rei-ches auf-ge-braucht aus-füh-ren be-rauscht be-trun-ken brenn-ba-res che-mi-sche ein-deu-tig ein-keim-blätt-ri-ge eng-li-sche ent-fernt er-folg-rei-ches eu-ro-päi-scher fa-mi-li-är fest-li-ches fö-de-ra-le ge-fälsch-te geo-gra-fi-sches ge-spens-ti-sches ge-stor-ben gleich-gül-tig hi-naus-ge-hend hin-rei-chen-de his-to-ri-sche hoch-pro-zen-ti-ger hoch-wer-ti-ge ja-pa-ni-sche kleins-ter klin-geln kost-spie-lig kreis-för-mig leuch-ten-de länd-li-cher läng-li-cher me-tall-hal-ti-ge mit-wir-ken-der männ-li-cher männ-li-ches nie-dri-ger nord-ame-ri-ka-ni-sche nor-di-sche nu-me-ri-scher pa-ra-die-si-scher per-sön-li-cher plötz-li-che po-e-tisch po-si-ti-ve rhyth-mi-scher rö-mi-scher schwe-ben sorg-fäl-tig sta-che-li-ger ste-hen-des struk-tu-rier-te sämt-li-che un-ent-gelt-li-che ver-bo-ten ver-fü-gend ver-go-re-ner ver-we-sen-der weib-li-che welt-weit wäss-ri-ger`.split(' ').map(w => [w.replaceAll('-',''), w.split('-')]));
+// Only the label in the grid gets temporary hyphens. Keep the clue itself intact.
+const breaks = new Map();
+
+function lineBreaks(text) {
+  const cuts = [{next:0}];
+  for (const match of text.matchAll(/\p{L}+| |[-/](?=\p{L})/gu)) {
+    const word = match[0];
+    let end = match.index;
+    if (word===' ') cuts.push({end, next:end+1});
+    else if (word==='-' || word==='/') cuts.push({end:end+1, next:end+1});
+    else if (word!==word.toUpperCase()) {
+      for (const length of breaks.get(word.toLowerCase()) || []) {
+        end += length;
+        cuts.push({end, next:end, hyphen:true});
+      }
+    }
+  }
+  cuts.push({end:text.length});
+  return cuts;
+}
+
+// Keep the best layout at each possible end of a line. Prefer whole words
+// and balanced lines, but try every legal break before reducing the type.
+function wrapLabel(text, cuts, measure, size, rows) {
+  const limit = 9400/size; // 3 units of padding on each side in the 100-unit SVG
+  if (measure(text).width<=limit) return [text];
+  let starts = new Map([[0, {cost:0, lines:[]}]]);
+  let best;
+  for (let row=0; row<rows && starts.size; row++) {
+    const ends = new Map();
+    for (const [i, layout] of starts) {
+      for (let j=i+1; j<cuts.length; j++) {
+        const {end, hyphen} = cuts[j];
+        const line = text.slice(cuts[i].next, end)+(hyphen ? '-' : '');
+        const used = measure(line).width/limit;
+        if (used>1) {
+          if (!hyphen) break;
+          continue;
+        }
+        const cost = layout.cost + .3 + (1-used)**2 + (hyphen ? .65 : 0);
+        if (cost >= (best?.cost ?? Infinity) || cost >= (ends.get(j)?.cost ?? Infinity)) continue;
+        const candidate = {cost, lines:[...layout.lines, line]};
+        if (j===cuts.length-1) best = candidate;
+        else ends.set(j, candidate);
+      }
+    }
+    starts = ends;
+  }
+  return best?.lines;
+}
 
 function label(text) {
   context.font='600 100px "Barlow Condensed"';
-  const width = s => context.measureText(s).width;
-  const tokens = text.replaceAll('/','/ ').split(' ');
-  for (let size=25; size>=9; size-=0.5) {
-    const max = 9400/size;
-    const lines=[];
-    let current='';
-    for (const token of tokens) {
-      const pieces=token.match(/[^-]+-?|-+/g)?.flatMap(part=>{
-        const match = part.match(/^([^a-zA-ZäöüÄÖÜß]*)([a-zA-ZäöüÄÖÜß]+)(.*)$/);
-        const parts=match && breaks.get(match[2])?.slice();
-        if (!parts) return [part];
-        parts[0] = match[1]+parts[0];
-        parts[parts.length-1]+=match[3];
-        return parts;
-      }) || [];
-      while (pieces.length) {
-        const prefix=current ? current+' ' : '';
-        let n=pieces.length;
-        const line = k => prefix+pieces.slice(0,k).join('')+
-          (k<pieces.length && !pieces[k-1].endsWith('-')?'-':'');
-        while (n && width(line(n))>max) n--;
-        if (!n && !current) break;
-        if (n===pieces.length) {
-          current=prefix+pieces.join('');
-          pieces.length=0;
-        } else {
-          lines.push(n ? line(n) : current);
-          pieces.splice(0,n);
-          current='';
-        }
-      }
-      if (pieces.length) {current='';lines.length=99;break;}
-    }
-    if (current) lines.push(current);
-    if (lines.length*size*1.01<=95) {
-      return lines.map((s,i)=>`<text x="50" y="${50+size*(.32+(i-(lines.length-1)/2)*1.01)}" font-size="${size}" text-anchor="middle" fill="currentColor">${escapeText(s)}</text>`).join('');
-    }
+  const metrics = new Map();
+  function measure(s) {
+    if (!metrics.has(s)) metrics.set(s, context.measureText(s));
+    return metrics.get(s);
+  }
+  const cuts = lineBreaks(text);
+  for (const [size,rows] of [[25,4],[21,5]]) {
+    const lines = wrapLabel(text,cuts,measure,size,rows);
+    if (!lines) continue;
+    // Measure the actual ink so umlauts and descenders also get a clear gap.
+    let height = 0;
+    const baselines = lines.map(line=>{
+      const m = measure(line);
+      height += m.actualBoundingBoxAscent * size/100;
+      const baseline = height;
+      height += m.actualBoundingBoxDescent * size/100;
+      return baseline;
+    });
+    const gap = Math.min(.2*size, (95-height)/Math.max(1,lines.length-1));
+    if (gap<1 && size===25) continue;
+    const top = (100-height-(lines.length-1)*gap)/2;
+    return lines.map((s,i)=>`<text x="50" y="${top+baselines[i]+i*gap}" font-size="${size}" text-anchor="middle" fill="currentColor">${escapeText(s)}</text>`).join('');
   }
   throw Error('Hinweis passt nicht: '+text);
 }
@@ -1133,56 +1166,388 @@ function drawPuzzle(game, board, secret, select) {
   return {cells, boxes};
 }
 
-// Additional line breaks for German clues.
-  for (const word of `Ar-beits-be-schaf-fungs-maß-nah-me Auf-merk-sam-keits-de-fi-zit-syn-drom
-    Be-triebs-wirt-schafts-leh-re Blut-al-ko-hol-kon-zen-tra-tion Ein-kom-men-steu-er-ge-setz
-    Elek-tro-en-ze-pha-lo-gramm Kul-tus-mi-nis-ter-kon-fe-renz Recht-schreib-schwä-che
-    Ober-ver-wal-tungs-ge-richt Po-ly-ethy-len-te-re-phtha-lat Schie-nen-er-satz-ver-kehr
-    Stra-ßen-ver-kehrs-ge-setz Ver-bren-nungs-rück-stand In-ter-punk-ti-ons-zei-chen
-    Ein-zel-han-dels-ge-schäft Lan-des-ar-beits-ge-richt Trans-ak-ti-ons-num-mer
-    Volks-wirt-schafts-leh-re Rund-funk-ge-sell-schaft Kran-ken-ver-si-che-rung
-    Ade-no-sin-tri-phos-phat Jus-tiz-voll-zugs-an-stalt Straf-pro-zess-ord-nung
-    Ta-ges-ord-nungs-punkt Ur-he-ber-rechts-ge-setz Blech-blas-in-stru-ment
-    Aus-ein-an-der-set-zung Brut-to-so-zi-al-pro-dukt Com-pu-ter-pro-gramm Ge-werk-schafts-bund
-    Be-leuch-tungs-stär-ke Haupt-un-ter-su-chung In-for-ma-ti-ons-ein-heit Nah-er-ho-lungs-ge-biet
-    Rechts-wis-sen-schaft an-ei-nan-der-ge-reih-ten Schie-nen-fahr-zeu-ge Baum-woll-stoff
-    Bil-der-ge-schich-te her-an-wach-sen-der flug-un-fä-hi-ger gleich-ar-ti-ger Er-eig-nis-se
-    Hoch-sau-er-land-kreis Um-satz-steu-er-ge-setz land-wirt-schaft-li-cher Han-dels-ge-sell-schaft
-    süd-ost-eu-ro-pä-i-scher Bun-des-mi-nis-te-ri-um Luft-ver-schmut-zung mit-tel-eu-ro-pä-i-scher
-    mit-tel-eu-ro-pä-i-sches süd-ame-ri-ka-ni-scher Ver-kehrs-mit-tels Ord-nungs-zahl Wi-der-risthö-he
-    ein-und-zwan-zigs-ter vier-zehn-ter sech-zehn-ter sieb-zehn-ter Buch-sta-be grie-chi-schen
-    Al-pha-bets Re-gen-bo-gen-haut In-fek-ti-ons-krank-heit Qua-li-täts-schaum-wein`.split(/\s+/)) {
-    breaks.set(word.replaceAll('-',''),word.split('-'));
-  }
-  for (const word of `Ab-gas-un-ter-su-chung Ab-nei-gung Ab-rü-ckung All-ge-mei-ne An-füh-rung An-spra-che
-    An-wei-sung At-mungs-or-gan Auf-zeich-nun-gen Aus-düns-tung Auto-mo-dell Bal-le-ri-na Bau-meis-ter
-    Be-harr-lich-keit Berg-wei-de Be-stat-tungs-ort Be-wusst-lo-sig-keit Blut-ge-fä-ße Bun-des-land
-    Bü-cher-brett Cha-rak-ter Cha-rak-ter-ei-gen-schaf-ten Deut-sches Dienst-stel-le Ein-rich-tung Ein-zel-gän-ger
-    Ei-sen-ha-ken Emp-feh-lung End-zeit-punkt Er-fah-rungs-stu-fe Er-schüt-te-run-gen Fahr-zeu-gen Fahr-zeu-ges
-    Fern-se-hen Finn-lands Flug-ob-jekt Ge-fühls-welt Ge-heim-bund Geld-schein Geld-sum-me Ge-schwin-dig-keit
-    Ge-schwis-ter-teil Ge-schäfts-be-din-gun-gen Ge-sichts-aus-druck Ge-wohn-heit Gra-fik-for-mat Grie-chen-lands
-    Herz-schlag Hilfs-mit-tel Hoch-schul-rei-fe In-gol-stadts Kar-ten-spiel Kehrt-wen-de Keim-zel-le Kenn-zei-chen
-    Ki-lo-me-ter Kir-chen-ge-bäu-de Kom-po-si-ti-on Kraft-fahr-zeug Kran-ken-bett Kör-per-öff-nung Land-be-sitz
-    Lehr-mei-nung Me-di-zi-ner Me-di-zi-ne-rin Mehr-wert-steu-er Mil-li-ar-de Mit-tel-meer-raum Mu-sik-stück
-    Nah-rungs-mit-tel Na-tri-um-salz Nie-der-schlag Nord-deut-scher Nord-rhein Ober-lan-des-ge-richt Ober-sei-te
-    Par-la-ments Pflan-zen-welt Plat-zie-rung Pro-zes-sor Re-gis-ter-rei-ter Rol-len-spiel Sa-gen-we-sen
-    Sai-ten-in-stru-ment Schmer-zes Schnit-zer Schräg-la-ge Selbst-wert-ge-fühl Son-nen-gott Son-nen-sys-tems
-    So-zi-a-le Spie-gel-bild Stra-ßen-bahn Strom-aus-fall Süd-ost-eu-ro-pa Teil-be-trag Teil-nah-me Tem-pe-ra-tur
-    Ter-min-ge-schäft Tier-gar-ten Turn-ge-rät Tä-tig-keit Um-hül-lung Un-ter-be-griff Un-ter-bre-chung Un-ter-ho-se
-    Un-ter-neh-men Un-ter-stüt-zung Ver-knüp-fung Vi-ta-li-tät Vor-füh-rung Vor-läu-fer Vor-sprung Wap-pen-tier
-    Welt-ge-sund-heits-or-ga-ni-sa-ti-on West-deut-scher West-fa-len Wi-der-wil-len Wo-chen-en-de Zeit-span-ne
-    Zu-sam-men-stel-lung Zwerg-pla-net Zwick-müh-le amt-li-chem auf-rich-tig aus-ge-spro-chen au-ßer-or-dent-lich
-    be-fes-tig-tes bei-ei-nan-der be-son-ders be-stimm-te be-stimm-ter be-zeich-net dau-ern-der ein-schla-gen
-    eng-li-scher ent-schie-den er-wach-se-ner fi-nan-zi-ell fi-nan-zi-el-le flüs-si-ges frei-wil-lig ge-gen-wär-ti-gen
-    geist-li-ches ge-misch-te ge-schmack-los ge-sun-ge-nes ge-trock-ne-tes ge-wünscht glü-hen-des grund-le-gen-de
-    hell-gelb-brau-ne hoch-ge-schätzt in-tel-li-gent klapp-ba-re mensch-li-ches mit-tel-los mo-ra-lisch nach-ge-hen
-    or-tho-do-xen po-li-ti-scher qua-dra-ti-schen rund-li-che räum-li-che schal-ar-ti-ges schlaf-be-dürf-tig
-    schläf-rig schmie-ri-ge see-li-scher sinn-lo-ses si-zi-li-a-ni-scher sport-lich um-ge-leg-te un-be-ding-tes
-    un-be-kannt un-be-kann-tes un-ge-krümm-te un-kon-trol-lier-tes un-mit-tel-ba-rer un-par-tei-i-scher
-    ver-ant-wort-li-che wech-sel-ba-re weib-li-cher wie-der-käu-en-der wört-li-che zu-be-rei-te-te zu-sätz-li-cher
-    Ös-ter-reich Über-schwem-mung öf-fent-li-che öst-li-chen`.split(/\s+/)) {
-    breaks.set(word.replaceAll('-',''),word.split('-'));
-  }
+// Generated by python3 -m tools.hyphenate with Pyphen 0.17.2 (de_DE).
+for (const word of `ab-de-ckung abend-kas-se abend-li-che aben-teu-er-lich aber-mals ab-fall ab-feu-ern ab-fol-ge
+ab-fäl-le ab-ga-be ab-gas-un-ter-su-chung ab-ge-grenz-tes ab-ge-lau-fen ab-ge-mes-se-ne
+ab-ge-schie-den-heit ab-ge-schnit-te-nes ab-ge-trenn-tes ab-ge-wand-te ab-grund ab-hand-lung ab-hang
+ab-he-ben ab-leh-nung ab-nei-gung ab-rü-ckung ab-scheu ab-schied ab-schirm-dienst
+ab-schluss-prü-fung ab-schnitt ab-spie-len ab-ste-cher ab-stim-men ab-stim-mung ab-sto-ßend
+ab-sur-di-tät ab-tei-lung ab-trans-port ab-wa-schen ab-wei-chend aca-de-my acker-pflan-ze
+adels-ti-tel ade-no-sin-tri-phos-phat ad-ler af-gha-nis-tan afri-ka afri-ka-ni-sche afri-ka-ni-scher
+afri-kas agen-cy ah-nungs-los air-port ak-ku-sa-tiv ak-ten-zei-chen ak-ti-en-ge-sell-schaft
+ak-ti-en-ge-setz ak-tien-in-dex ak-tu-a-li-sie-rung ak-tu-ell al-bum al-ge-ri-ens ali-as
+al-ko-ho-li-sches al-ler al-ler-dings all-ge-mein all-ge-mei-ne al-pha-bet al-ter al-ters
+al-ter-tüm-lich al-tes alt-is-län-di-sche alt-mo-disch alt-stadt alt-ägyp-ti-scher alu-mi-ni-um
+ame-ri-ka-ner ampere-stun-de amt-li-chem an-be-tung an-drang an-er-ken-nung an-fang an-fäng-lich
+an-füh-rung an-ga-be an-ge-ge-be-nen an-ge-le-gen-heit an-ge-les an-ge-neh-mer an-ge-sagt
+an-ge-schlos-sen an-ge-wohn-heit an-gren-zend an-hal-ten an-halts-punkt an-hän-ger an-kün-di-gung
+an-lei-he an-lei-tung an-lie-gend an-nä-hernd an-ord-nung an-re-de an-re-den an-ruf
+an-ruf-be-ant-wor-ter an-schaf-fen an-schaf-fung an-schmieg-sa-mes an-schrei-ben an-schwel-lung
+an-se-hen an-spie-lung an-spra-che an-spre-chen an-spruch an-ste-cken-der an-stel-le an-strei-chen
+an-stren-gend an-strich-mas-se an-sturm an-teil an-teils-schein an-ti-blo-ckier-sys-tem an-tik
+an-ti-lo-pe an-trei-ben-de an-trieb ant-wort ant-wort-par-ti-kel an-walt-ver-ein an-wei-sung
+an-wen-der an-wer-ben an-we-sen-heit an-zahl an-zie-hungs-kraft an-zug ap-fel-sor-te ap-pa-rat
+ap-par-te-ment ap-pe-tit ara-bi-en ara-bi-scher ar-beit ar-bei-ten ar-bei-ter ar-beits-auf-wand
+ar-beits-be-schaf-fungs-maß-nah-me ar-beits-lo-sen-geld ar-beits-platz ar-beits-spei-cher
+ar-beits-stel-le ar-beits-ti-tel ar-beits-zim-mer are-na ari-zo-na ar-ten-rei-ches ar-tig ar-ti-kel
+arz-nei-mit-tel arz-tes asia-ti-sches asi-ens ate-li-er at-lan-tik at-mend at-mo-sphä-re
+at-mungs-or-gan atom-kraft-werk at-ta-cke at-trak-tiv au-di-to-ri-um auer-och-se auf-ent-halt
+auf-fahrt auf-for-de-rung auf-ge-braucht auf-ge-tra-ge-ne auf-grund auf-guss auf-hö-ren auf-kle-ber
+auf-ma-chung auf-merk-sam-keit auf-merk-sam-keits-de-fi-zit-syn-drom auf-neh-men auf-rich-tig
+auf-schlag auf-schnitt auf-schwungs-pha-se auf-se-hen auf-stei-gen-de auf-stel-lung auf-trag-ge-ber
+auf-trei-ben auf-tre-ten-de auf-trieb auf-tritt auf-wärts auf-zeich-nun-gen auf-zäh-lend au-gen
+au-gen-aus-druck au-gen-blick-lich aus-ar-bei-ten aus-bil-dung aus-deh-nung aus-druck aus-düns-tung
+aus-ein-an-der-set-zung aus-flug aus-füh-ren aus-gang aus-gangs-punkt aus-ge-dehnt aus-ge-gli-chen
+aus-ge-las-sen aus-ge-las-se-ne aus-ge-nom-men aus-ge-rech-net aus-ge-spro-chen aus-ge-sucht
+aus-ge-zeich-net aus-le-se aus-maß aus-pro-bie-ren aus-rei-chen aus-ruf aus-räu-men aus-schei-den
+aus-schlag aus-se-hen aus-sicht ausstat-tung ausstel-lung aus-strah-lung aus-tra-li-ens aus-ver-kauf
+aus-wan-de-rung aus-wei-chen aus-zeich-nung aus-zie-hen aus-üben au-to-mo-bil au-to-mo-dell
+au-ßer-dem au-ßer-ge-wöhn-lich au-ßer-ir-di-sches au-ßer-or-dent-lich ba-cke ba-den ba-des bahn-hof
+bal-ken bal-le-ri-na bal-lon ball-spie-le ball-sport-art bal-sam band-brei-te bank-no-te bank-rott
+ban-ner ban-tu-spra-che ba-res bar-geld ba-sis-ein-heit bauch-fleisch bauch-ge-fühl bau-meis-ter
+bau-mes baum-stamm bau-teil bau-werk baye-ri-sche bay-ern be-an-stan-den be-cher be-dau-er-lich
+be-dau-ern be-dau-erns be-dau-re be-de-cken be-deu-ten-de be-deu-tends-te be-deu-tung be-din-gung
+be-dräng-nis be-dürf-nis be-en-den be-fes-tig-tes be-fug-nis be-fürch-ten be-geg-nung
+be-geis-te-rung be-ginn be-gin-nen be-glei-ter be-glei-tung be-gren-zung be-grü-ßung be-haart
+be-haar-te be-haar-tes be-harr-lich be-harr-lich-keit be-hau-e-ner be-haup-tung
+be-her-ber-gungs-be-trieb be-häl-ter be-hält-nis be-hän-de be-hör-de be-hörd-li-che bei-de
+bei-ein-an-der bei-fall bei-lie-gen-des bei-ord-nend bei-trag bei-werk be-kann-tes be-kannt-ma-chung
+be-kom-men be-kräf-ti-gung be-las-tung be-las-tungs-fä-hig be-leg be-leuch-tungs-stär-ke bel-gi-sche
+be-lie-ben be-mü-hen be-nannt be-neh-men ben-zin be-ob-ach-ter be-rauscht be-rech-tigt be-reich
+berg-bau berg-hang berg-kamm berg-sport berg-wei-de berg-werk ber-lin be-rufs-tä-ti-ger
+be-rühmt-heit be-schaf-fen-heit be-schei-den be-schrän-kung be-schul-di-gen be-schwer-de
+be-schäf-tigt be-schäf-ti-gung be-sei-ti-gung be-setzt be-sitz be-sit-zen be-sit-zer be-sitzt
+be-son-de-rer be-son-ders be-spre-chung be-stand-teil be-stat-tungs-ort bes-ter be-stimm-te
+be-stimm-ter be-stimm-tes be-stim-mung best-sel-ler be-stä-ti-gen be-such be-su-cher be-tei-li-gung
+be-to-nung be-tref-fend be-trieb be-triebs-er-laub-nis be-triebs-rat be-triebs-stät-te
+be-triebs-sys-tem be-triebs-wirt-schafts-leh-re be-trun-ken be-trächt-lich be-täu-bungs-mit-tel
+be-un-ru-higt beu-tel be-vor be-vor-zu-gung be-wa-chen be-waff-ne-te be-wah-rung be-weg-grund
+be-weg-lich be-we-gung be-we-gungs-ab-lauf be-wil-li-gung be-wusst-lo-sig-keit be-wölkt be-zau-bernd
+be-zeich-net be-zeich-ne-ten be-zeich-nung bib-li-sche bieg-sa-mes bie-gung bier-sor-te bil-dend
+bil-der bild-li-ches bin-nen-staat bis-lang bit-te bit-ter bla-sen bla-sier-ter blas-sen
+blech-blas-in-stru-ment blick-win-kel blut-al-ko-hol-kon-zen-tra-ti-on blut-ge-fäß blut-ge-fä-ße
+blät-ter blü-hen-de bo-den bo-dens boots-typ bou-le-vard bow-ling bo-xen bran-che bran-den-burg
+brannt-wein bra-si-li-en brau-ner brei-tem brei-ter brenn-ba-res bren-nen brenn-stoff brett-spie-len
+brin-gen bri-ti-sche bri-ti-schen bri-ti-scher brot-ein-heit bru-der brum-men brun-nen brust-korb
+brut-to-in-lands-pro-dukt brut-to-so-zi-al-pro-dukt brut-zwie-bel brü-cke buch-ab-schnitt
+bud-dhis-mus bud-dhis-ti-sches bud-get bul-ga-ri-en bul-le bun-des-au-to-bahn bun-des-bah-nen
+bun-des-bank bun-des-fi-nanz-hof bun-des-ge-richts-hof bun-des-ge-setz-blatt bun-des-haupt-stadt
+bun-des-kanz-ler bun-des-kri-mi-nal-amt bun-des-land bun-des-li-ga bun-des-mi-nis-te-ri-um
+bun-des-nach-rich-ten-dienst bun-des-re-pu-blik bun-des-staat bun-des-tag bun-des-ta-ges
+bun-des-wehr bun-te bur-sche but-ler böi-ger bö-se-wicht bü-cher-brett bü-chern büh-ne büh-nen-stück
+bün-del bünd-nis bür-ger-li-ches bür-ger-steig büs-ten-hal-ter ca-ble can-cer cen-ter cha-rak-ter
+cha-rak-ter-ei-gen-schaf-ten cha-rak-ter-lich chauf-feur che-mi-sche che-mi-sches chi-ne-si-sche
+christ-lich chris-tus ci-troën clau-sus cock-tail col-li-er co-mic com-pact com-pu-ter
+com-pu-ter-pro-gramm cou-ra-ge cou-sin cou-si-ne cre-me da-ch-ge-schoss da-für da-ge-gen da-nach
+dan-ke dar-aus dar-bie-tung dar-um dar-un-ter da-tei da-ten-bank-spra-che da-ten-ver-ar-bei-tung
+da-tiv dau-ern-der de-ckungs-gleich de-fi-ni-ter de-la-wa-re de-mo-kra-ti-sche de-mons-trie-ren
+der-glei-chen des-halb des-oxy-ri-bo-nu-kle-in-säu-re des-sen des-to deut-lich-keit deut-sche
+deut-scher deut-sches deutsch-land deutsch-land-funk dia-gno-se dich-ten dich-ter dich-tung di-cker
+dick-flüs-si-ge dick-flüs-si-ger dieb-stahl diens-tag dienst-mäd-chen dienst-stel-le die-sem
+dik-ta-tor di-ri-gie-ren disc-jo-ckey dis-junk-ti-on dis-ko-thek dis-kus-si-on dis-kus-si-ons-run-de
+di-stanz dis-zi-plin di-öze-se dok-tor-ar-beit do-ku-ment do-nau don-ners-tag dop-pel-gän-ger
+dop-pel-kon-ti-nent dop-pel-zim-mer do-zent dreh-im-puls dreh-ort drin-gend drit-te drit-ter
+dritt-größ-ter dschun-gel dun-kel-heit durch-dacht durch-ein-an-der durch-gang durch-schnitt du-sche
+dut-zend dämp-fe dün-gen dün-ger dün-ne dün-ner dün-nes eben-falls eben-so eck-ball eck-stoß
+edel-mü-tig ed-les ehe-mals eh-ren-zei-chen ei-gen-art ei-ge-ne ein-an-der ein-deu-tig ei-nem ei-ner
+ei-nes ein-fa-che ein-fall ein-fuhr ein-ga-be ein-gang ein-gangs-hal-le ein-ge-ben ein-ge-schal-tet
+ein-heit ein-kaufs-zen-trum ein-keim-blätt-ri-ge ein-kom-men-steu-er-ge-setz ein-la-ge ein-mal
+ein-ma-li-ge ein-rei-chung ein-rich-tung ein-satz-be-reit ein-schla-gen ein-schnitt ein-schrän-kung
+ein-sit-zi-ges ein-spruch ein-stel-lung ein-trag ein-tritts-kar-te ein-ver-ständ-nis ein-woh-ner
+ein-zel-gän-ger ein-zel-han-dels-ge-schäft ein-zel-li-ger ein-zeln ein-zäu-nung ein-öde ei-sen
+ei-sen-bahn ei-sen-ha-ken eis-hockey elas-ti-scher ele-gant elek-trisch elek-tri-zi-tät
+elek-tro-en-ze-pha-lo-gramm elek-tro-kar-dio-gramm elek-tro-ni-sche ele-ment elf-me-ter el-sass
+el-tern-teil emo-ti-on emp-feh-len emp-feh-lens-wert emp-feh-lung emp-find-lich end-gül-tig end-los
+end-punk-te end-run-de end-zeit-punkt ener-gie eng-li-sche eng-li-scher en-sem-ble ent-de-ckung
+ent-fernt ent-ge-gen ent-ge-gen-ge-setzt ent-ge-gen-neh-men ent-gelt ent-halt-sa-me ent-schei-dung
+ent-schie-den ent-spre-chend ent-täu-schung ent-wick-lung ent-zünd-li-che en-zym-ge-misch epi-de-mie
+er-bar-men er-beu-te-tes erb-gut erd-ach-se erd-aus-hub erd-in-ne-ren erd-ober-flä-che
+erd-zeit-al-ter er-fah-rung er-fah-rungs-stu-fe er-folg-rei-ches er-gibt er-grei-fen er-gän-zung
+er-ha-be-ne er-hal-ten er-he-bung er-hei-te-rung er-ho-lung er-höh-tes er-hö-hung eri-ka er-klä-ren
+er-le-digt er-leich-tert er-leuch-te-ter er-lö-sung er-mäch-ti-gung ernst-haf-tes ern-te er-näh-rung
+er-re-gen er-re-gend er-rich-ten er-schei-nen er-schei-nend er-schei-nungs-bild er-schlafft
+er-schüt-tert er-schüt-te-run-gen er-sehnt er-stau-nens ers-te er-trag er-wach-sen er-wach-se-ner
+er-wach-ter er-wei-tern er-wei-te-rung er-wi-de-rung er-wi-schen er-wor-be-ne er-wär-men er-zeu-ger
+er-zie-her er-zäh-lung er-ör-te-rung es-sen ess-ge-schirrs est-land eti-kett eti-ket-te et-was
+eu-rop eu-ro-pa-meis-ter-schaft eu-ro-pa-re-kord eu-ro-pean eu-ro-pä-i-sche eu-ro-pä-i-scher
+evo-lu-ti-on ex-klu-siv ex-mann ex-press ex-trakt ex-trem ex-tre-me fa-bel-we-sen fach-ge-biet
+fach-hoch-schu-le fach-leu-ten fach-mann fa-den fa-gus fahr-rad fahr-rad-fah-rer fahr-strei-fen
+fahr-stuhl fahr-zeu-gen fahr-zeu-ges fahr-zeug-her-stel-ler fall-wind fal-tig fa-mi-li-är fan-ta-sy
+far-be fa-rb-lo-ser fa-rb-stoff fa-ser fas-sung fas-zi-na-ti-on faul-tier fau-na faust-kampf
+fecht-waf-fen fe-gen feh-ler-haft fehl-wurf fei-er fei-er-lich-keit feind-li-che fei-ne fei-ner
+fei-nes fein-ge-fühl fel-sen-küs-te fe-ri-en fer-ner fern-se-hen fern-seh-se-rie fer-se fest-akt
+fes-te fes-tes fest-ge-leg-ter fest-li-che fest-li-cher fest-li-ches fest-ma-chen fest-plat-te
+fes-tung fett-hal-ti-ge fet-ti-ge feu-er feu-er-stein feu-er-werks-kör-per fi-del fi-de-li-ty
+fi-dschi fie-ber-haf-te fied-ler fi-gur film-gen-re fi-nanz-amt fi-nan-zen fi-nan-zi-ell
+fi-nan-zi-el-le finn-lands fins-ter-nis fi-schen fit-ness fla-che fla-ches flag-ge flam-me fla-sche
+flat-tern flie-gen flie-gen-des flie-ger flug-blatt flug-kör-per flug-ob-jekt flug-platz flug-zeug
+flus-ses flä-che flä-chen flä-chen-maß flüs-si-ge flüs-si-ges flüs-sig-keit flüs-sig-kei-ten fol-ge
+folg-sam foot-ball form-ba-res for-mu-lie-rung fort-be-ste-hen fort-be-we-gung fort-ge-schrit-ten
+fort-lau-fend fos-si-les fo-to-gra-fie fra-ge fra-gen fra-ge-wort fran-ken fran-zö-si-scher frau-en
+frau-en-stim-me frei-en frei-kör-per-kul-tur frei-lich frei-mau-rer frei-staat frei-tag frei-wil-lig
+fre-quenz freu-de freu-den-schrei freun-des-kreis freund-lich-keit fried-lich fri-sche fri-seur
+fri-sur frucht-ba-res fröh-lich-keit früch-te frü-her fuhr-park funk-tio-nie-ren funk-ti-ons-fä-hig
+fuß-ball fuß-ball-club fuß-be-klei-dung fu-ßes fuß-he-bel fä-hig-keit fäl-le fäl-lig fäl-schung
+fö-de-ra-le för-de-rer förm-lich füh-ler füh-ren füh-rend füh-rungs-kraft fünf-te für-spre-cher
+fürs-ten-hof ga-li-ci-en gal-lert-ar-ti-ge gan-ge gan-zen ganz-heit gas-ku-gel gast-stät-te gat-tin
+gat-tung gauk-ler gau-ner ge-ba-cke-nes ge-ben ge-bets ge-biet ge-bil-de ge-bir-ge ge-birgs-kamm
+ge-biss ge-bun-den ge-bun-de-nes ge-bäck ge-bäu-de ge-bäu-des ge-bühr ge-dank-lich ge-dicht
+ge-fie-der ge-fro-re-nes ge-fäl-le ge-fälsch-te ge-fäß ge-fühl ge-fühls-welt ge-füllt ge-gen
+ge-gen-spie-ler ge-gen-stand ge-gen-wär-ti-gen ge-gos-se-nes ge-heim-bund ge-hen ge-hor-sam
+ge-hölz-pflan-ze ge-hö-rend geist-li-cher geist-li-ches ge-klei-det ge-kocht ge-koch-te
+ge-kräu-sel-tes ge-küns-tel-tes ge-kürz-te ge-la-de-nes geld-be-trag geld-ge-ber geld-man-gel
+geld-schein geld-sum-me ge-le-ge-ne ge-le-ge-nes ge-lenk-er-kran-kung ge-lieb-ter ge-läch-ter
+ge-län-de ge-län-de-ein-schnitt ge-län-de-stück ge-län-de-wa-gen ge-mah-lin ge-mein-de ge-mei-ner
+ge-mein-sam-keit ge-misch-te ge-mäl-des ge-müts-er-re-gung ge-naue ge-ne-ra-tor geo-gra-fi-sches
+geo-lo-gie ge-pö-kel-tes ge-ra-de ge-rad-li-nig ge-ra-ten ge-recht-fer-tigt ge-reizt ge-richt
+ge-rich-te-te ge-richts-hof ge-rin-gem ge-rin-ger ge-ripp-tes ge-ris-sen ger-ma-nen ge-ruch ge-ruchs
+ge-rät ge-räumt ge-räusch ge-rös-te-tes ge-samt-heit ge-sand-ter ge-sang ge-sangs-stück
+ge-scheck-tes ge-sche-hen ge-schenk ge-schich-te ge-schirr ge-schla-ge-ne ge-schlechts-wort
+ge-schlüpf-ter ge-schmack-los ge-schoss ge-schwin-dig-keit ge-schwis-ter-teil ge-schäft
+ge-schäf-tig-keit ge-schäfts-be-din-gun-gen ge-schöpf ge-sel-le ge-setz-buch ge-setz-ge-ben-de
+ge-sichts-aus-druck ge-sichts-punkt ge-son-dert ge-spann ge-spens-ti-sches ge-spie-gel-tes
+ge-spon-ne-ner ge-stalt ge-stein ge-steins-riss ge-stell ge-stor-ben ge-such ge-sund ge-sun-ge-nes
+ge-säß ge-trei-de ge-trennt ge-trock-ne-tes ge-trof-fe-ne ge-tränk ge-tue ge-wahr-sam ge-walt
+ge-wand ge-we-be ge-wehr ge-weih-ter ge-werk-schafts-bund ge-winn ge-win-ner ge-wohn-heit ge-wäs-ser
+ge-wäs-sern ge-wöhn-lich ge-wünscht ge-würz ge-würz-mi-schung ge-zähmt gif-ti-ge gil-de glat-tem
+glau-ben gleich-falls gleich-gül-tig gleich-mä-ßi-ger glei-ten gleit-ge-rät glü-ck-lich glü-hen-de
+glü-hen-des gnä-di-ge gon-del got-tes got-tes-dienst got-tes-haus gott-kö-nig grab-stein
+gra-fik-for-mat gra-fik-kar-te greif-vo-gels grenz-ge-biet grie-chen-lands grie-chi-scher gro-ße
+gro-ßen gro-ßer gro-ßes groß-fa-mi-lie groß-mut-ter groß-stadt groß-va-ter groß-ver-band
+grund-ge-dan-ke grund-hal-tung grund-la-ge grund-le-gen-de grund-nah-rungs-mit-tel grund-prin-zip
+grup-pe gruß-wort grö-ße-re grö-ße-rer grün-land gut-schein gür-tel haar-schnitt haar-wil-des ha-ben
+ha-bend ha-fen ha-fen-damm ha-fen-stadt halb-in-sel halb-pen-si-on halb-ton hal-lo ham-burg
+han-dels-ge-sell-schaft han-dels-kam-mer hand-lung hand-schrift harm-lo-ser hart-gum-mischei-be
+hau-be hau-fen haupt-au-gen-merk haupt-bahn-hof haupt-mahl-zeit haupt-stadt haupt-un-ter-su-chung
+hau-se haus-flur haus-halt haus-huhn haus-rind haus-tier haut-far-be he-ben he-bens hef-ti-ge
+hef-ti-ger hei-de hei-li-gen-na-me heil-kun-di-ger heil-mit-tel heim-com-pu-ter hei-mi-sche hei-zen
+hei-ßes hek-tik hek-tisch hel-fer hel-le hel-les hell-gelb-brau-ne hen-kel hen-ne her-de
+her-ren-haus herr-lich-keit herr-schaft herr-scher-ti-tel her-um her-vor-brin-gen her-vor-ru-fend
+her-zog herz-schlag hes-sen hetz-jagd heu-te heu-ti-gen heut-zu-ta-ge hie-be hier-bei hier-durch
+hil-fe-ruf hilfs-mit-tel hilfs-or-ga-ni-sa-ti-on hi-ma-la-ya him-mels-kör-per hin-aus
+hi-naus-ge-hend hin-läng-lich hin-rei-chen-de hin-te-rer hin-ter-grund hin-ter-halt hin-un-ter
+hin-weis hin-zu-ge-fügt hirsch-art his-to-ri-sche hoch-fah-ren hoch-ge-bir-ge hoch-ge-schätzt
+hoch-land hoch-pro-zen-ti-ger hoch-schu-le hoch-schul-leh-rer hoch-schul-rei-fe hoch-wer-ti-ge
+hoch-zeit hoch-zie-hen ho-hem ho-her hohl-maß ho-nig horn-fä-den horn-ge-bil-de horn-teil
+ho-tel-bur-sche ho-tels hub-schrau-ber hu-mor hu-mor-vol-le hun-den hun-de-ras-se hung-rig
+höchst-stand hö-he-punkt hö-her hör-bar hüh-ner-vo-gel hül-le hü-ter idyl-le il-lus-tra-ti-on
+im-pe-ra-tor im-pe-ri-um in-des in-dex in-di-sche in-di-scher in-di-vi-du-el-le in-di-vi-du-um
+in-do-ari-sche in-do-ger-ma-ni-sche in-dus-trie in-fol-ge-des-sen infor-ma-tion
+in-for-ma-ti-ons-ein-heit in-gol-stadts in-halt in-itia-ti-ve in-nen-hof in-nen-stadt in-ne-re
+in-ne-res in-sekt in-sel in-sel-grup-pe in-sel-staat in-stal-la-ti-on in-sti-tut in-stru-ment
+in-tel-lek-tu-el-ler in-tel-li-gent in-tel-li-genz in-tel-li-genz-quo-ti-ent in-ten-siv in-ter-ci-ty
+in-ter-na-ti-o-nal in-ter-na-ti-o-na-ler in-ter-net in-ter-pre-ta-ti-on in-ter-pre-tie-ren
+in-ter-punk-ti-ons-zei-chen in-ter-re-gio in-tim ir-gend-wann ir-land is-la-mi-scher is-la-mi-sches
+ita-li-en ita-lie-ni-sche ita-li-ens jah-res jah-res-ab-schluss jah-res-zeit jahr-zehnt
+ja-mai-ka-ni-sche jam-mern ja-pa-ni-sche ja-pa-ni-scher ja-pans jar-gon je-den je-der je-doch
+jeg-li-cher je-mand je-man-dem je-man-den je-men jour-na-lis-ti-sche ju-gend-her-ber-ge
+ju-gend-li-cher ju-gend-sta-di-um jun-ge jun-gen jun-ger ju-ni-or ju-pi-ters ju-rist
+jus-tiz-voll-zugs-an-stalt jüng-ling kai-ser kai-ser-reich ka-len-der-ta-ges ka-li-for-ni-en
+ka-lo-rie kam-mer kampf-hand-lun-gen ka-nal kan-ton ka-pi-tel ka-pu-ze ka-rp-fens kar-te kar-tei
+kar-ten-spiel kar-ten-werk kar-ton ka-sachst-ans ka-ta-lo-ni-ens ka-tar ka-te-go-rie kat-ze
+kau-ka-sus kau-tschuk-pro-dukt ke-gel ke-geln keh-ren kehrt-wen-de keim-zel-le kei-ner kell-ner
+ken-ner kenn-zei-chen ker-be ket-te ki-lo-gramm ki-lo-me-ter kin-der-gar-ten kin-der-ta-ges-stät-te
+kir-chen kir-chen-ge-bäu-de kis-te kla-ge klam-mer klapp-ba-re kla-vier kle-ber klei-der
+klei-dungs-stück klei-ne klei-ner klei-ne-re klei-ne-res klei-nes klei-nig-keit klein-mün-ze
+kleins-te kleins-ter klin-geln klin-gen klip-pe klum-pen klün-gel knab-bern kni-cken ko-bold
+ko-lum-bi-en kom-for-ta-bel kom-for-ta-ble ko-mik ko-mi-ker ko-misch ko-mi-sche kom-man-do kom-men
+kom-po-si-ti-on kon-takt kon-to-stand kon-tra kon-trol-le kon-tro-ver-se kon-vent kon-zep-ti-on
+kon-zert-büh-ne kopf-be-de-ckung ko-ran kor-re-spon-denz kor-ri-dor ko-se-form ko-se-wort ko-si-nus
+kos-mos kos-ten kost-spie-lig kraft-fahr-zeug kraft-stoff kran-ken-bett kran-ken-haus
+kran-ken-pfle-ger kran-ken-ver-si-che-rung krank-heit krank-heits-er-re-ger kra-wall
+kre-dit-an-stalt kre-dit-in-sti-tut kreis-freie kreis-för-mig kreu-zung krie-chen krie-ger krie-ges
+kriegs-flot-te kri-mi-nal-po-li-zei kri-mi-nel-le kri-tisch kroa-ti-sche kro-kus-art kräf-tig
+ku-bik-zen-ti-me-ter ku-gel ku-gel-för-mi-ges ku-gel-schrei-ber kult-bild kul-ti-vie-rung
+kul-tus-mi-nis-ter-kon-fe-renz kum-mer kum-pel kund-ge-bung kunst-form kunst-stoff kunst-stück
+kunst-werk kur-ort kur-ze kur-zem kur-zer kur-zer-hand kurz-film kurz-fris-ti-ger käl-te kämp-fen
+kö-ni-ge kö-nig-lich kö-nigs kör-per kör-per-bau kör-per-hal-tung kör-per-spra-che kör-per-teil
+kör-per-öff-nung kü-bel kü-chen-kraut künst-le-ri-sche künst-li-che kür-ze-re la-chen la-den la-ger
+la-ger-hal-le la-gern la-gu-nen-stadt land-be-sitz lan-de-bahn lan-des-ar-beits-ge-richt land-haus
+land-macht land-ta-ges land-wirt land-wirt-schaft lan-gem lan-gen lan-ger lan-ges lan-ge-wei-le
+lang-spiel-plat-te lan-ze lap-pen last-kraft-wa-gen lat-te laub-baum lauf-vo-gel lau-ne lau-ter
+lau-tes laut-heit laut-spre-cher le-ben le-ben-de le-ben-der le-ben-des le-ben-dig le-bens-abend
+le-bens-er-fah-rung le-bens-ge-schich-te le-bens-kraft le-bens-lauf le-bens-mit-tel le-bens-raum
+le-bens-wei-se le-bens-welt le-be-we-sen leb-haft leb-haf-ter le-der le-dig-lich le-gen-de
+le-gie-rung lehr-an-stalt leh-re leh-rer lehr-ling lehr-mei-nung lehr-ver-an-stal-tung
+lei-bes-übun-gen lei-che leich-ter lei-den lei-den-schaft lei-er leis-te leit-bild lei-tung len-kung
+lett-land letz-tens leuch-te leuch-ten-de leucht-mit-tel li-be-ra-le lich-ter lie-be lieb-ha-ber
+lie-ge lie-gen lie-gend li-gu-ri-en lin-se lis-te li-te-ra-tur li-thi-um lo-ca-tor lo-cker lo-cke-re
+lo-cker-ge-stein lo-ka-li-sie-ren lom-bar-dei lon-dons lo-sung loy-al luft-be-we-gung
+luft-ver-schmut-zung lus-ti-ge ly-rik lä-cheln lä-cher-lich länd-li-che länd-li-cher län-ge
+län-gen-maß län-ge-re läng-li-cher lär-men-de lö-sung macht-ha-ber ma-ger ma-ger-milch ma-gi-er
+man-ches man-gel mann-schaft ma-ri-o-net-te markt-platz ma-schi-ne mas-se mas-sen-haft mas-sie-ren
+mas-si-ver mas-tes ma-te-ri-al ma-te-ri-el-ler mau-er maus-ähn-li-ches maß-ein-heit me-di-en
+me-di-ter-ra-ne me-di-zin me-di-zi-ner me-di-zi-ne-rin meer-en-ge mee-res mee-res-stra-ße
+mee-res-wo-ge meer-ret-tich me-ga-hertz meh-re-re mehr-gän-gi-ges mehr-wert-steu-er mehr-zahl
+me-lo-die men-ge men-schen-men-ge mensch-li-ches mensch-lich-keit mer-ci me-so-zo-i-kums mes-ser
+mes-sung me-tall me-tall-hal-ti-ge me-tal-li-sche me-tall-stück me-tho-de me-tri-sches me-tro-po-le
+meu-te milch-pro-dukt milch-pro-duk-ti-on mi-li-tär mi-li-tä-ri-scher mil-li-ar-de mil-li-on
+mil-li-o-nen min-des-tens mi-ne-ral mi-ne-ra-li-en mi-ni-mal mi-schen misch-ge-tränk mi-schung
+miss-er-folg miss-fal-len miss-ge-schick mit-glied mit-tag-es-sen mit-tei-lung mit-tel
+mit-tel-ame-ri-ka mit-tel-deut-scher mit-tel-eu-ro-pa mit-tel-eu-ro-pä-i-sche
+mit-tel-eu-ro-pä-i-scher mit-tel-eu-ro-pä-i-sches mit-tel-los mit-tel-meer mit-tel-meer-raum
+mit-tel-teil mit-tel-wel-le mitt-ler mitt-woch mit-wir-ken-der mo-bi-li-ar mo-bil-te-le-fon mo-nat
+mo-ni-tor mons-ter mon-tag moo-ri-ges mo-ral mo-ra-lisch mor-gen mor-gen-stern mo-ti-va-ti-on
+mo-ti-viert mo-to-ren mo-tor-rad-fah-rer mo-tor-schiff mun-des mu-sik mu-sik-auf-nah-men mu-sik-form
+mu-sik-in-stru-ment mu-sik-stück mu-si-zie-ren mus-ter mut-ter myan-mar mäch-tigs-te mäd-chen mäh-ne
+män-ner männ-li-che männ-li-cher männ-li-ches mär-chen mär-chen-ge-stalt mö-beln mö-bel-stück
+mög-lich-keit mör-tel mün-chen münd-lich nach-ge-hen nach-ge-wie-sen nach-kom-men nach-lass
+nach-mit-tag nach-rich-ten nach-teil nach-tei-lig nach-tisch nacht-ru-he nach-wort nach-wuchs
+na-ge-tier na-hen nah-er-ho-lungs-ge-biet nah-rungs-mit-tel nar-ra-tiv na-ti-on na-ti-o-nal
+na-ti-o-na-le na-ti-o-nal-kon-gress na-tri-um-chlo-rid na-tri-um-sa-lz na-tur-geist na-tür-li-che
+na-tür-li-cher ne-bel ne-ben-fluss ne-ben-kos-ten ne-ga-ti-ve nei-gung ner-ven-kit-zel net-work
+netz-haut netz-werk neu-an-fang neu-er-lich neu-es-ten neu-ge-bo-re-nes neu-ge-stal-tung neu-heit
+neu-jahrs-fest neu-see-lands nie-der-ge-schla-gen nie-der-lan-de nie-der-län-di-sche nieder-sachsen
+nie-der-schlag nied-ri-ge nied-ri-gen nie-dri-ger nie-mand ni-veau no-bel nord-afri-ka
+nord-ame-ri-ka nord-ame-ri-ka-ni-sche nord-at-lan-tik nord-deut-scher nor-den nord-eu-ro-pa
+nord-fran-zö-si-sche nor-di-sche nord-ost nord-ost-afri-ka nord-rhein nord-west nord-west-eu-ro-pa
+nor-mal-null no-te-book nu-deln nu-me-ri-scher nu-me-rus nun-mehr nut-zer nächs-ter näm-lich
+ober-bay-ern obe-re ober-fläch-lich ober-gä-ri-ge ober-halb ober-kan-te ober-lan-des-ge-richt
+ober-schicht ober-sei-te obers-ter ober-ver-wal-tungs-ge-richt ober-ös-ter-reich ob-jekt ob-jek-tiv
+ob-ser-vant ob-ses-si-on obst-baum-art obst-wein of-fen of-fen-ba-ren of-fe-ne of-fe-nes
+of-fi-zi-el-le of-fi-zier oh-ren om-ni-bus-bahn-hof ope-ra-ting ord-nung or-gan ori-en-ta-li-sche
+ori-en-ta-li-scher ori-gi-nal ori-gi-nal-so-und-track or-tho-do-xen orts-teil ost-afri-ka ost-asi-en
+os-ten ost-nord-ost ost-see ost-see-bad ost-see-raum paar-hu-fer paa-rung pa-pa-gei pa-pier
+pa-pri-kaart pa-ra-de pa-ra-die-si-scher pa-rat par-la-ments par-ti-kel par-ti-zi-pa-ti-on pass-wort
+pas-ta pa-ti-en-ten-ak-te pau-se pa-zi-fik pen-sum per-si-en per-son per-so-nal-com-pu-ter
+per-so-nel-le per-so-nen per-so-nen-kraft-wa-gen per-sön-li-cher pfa-lz pfan-ne pfei-ler pfen-nig
+pfer-den pfer-deras-se pfer-de-stär-ke pflan-ze pflan-zen pflan-zen-sa-men pflan-zen-welt
+pflanz-li-che pfle-gen pfos-ten pfüt-ze pla-na-re pla-net plat-te plat-zie-rung plus-punkt
+plötz-lich plötz-li-che po-e-tisch po-len po-li-ti-scher po-li-zei-be-am-ter po-li-zei-re-vier
+po-li-zei-wa-che pols-ter-mö-bel-stück po-ly-ethy-len-te-re-ph-tha-lat por-tu-gal po-si-tiv
+po-si-ti-ve post-leit-zahl pre-di-ger preis-trä-ger pre-mie-re pres-se pre-view prin-zip pri-va-te
+pro-ben pro-dukt pro-gramm pro-jek-tor pro-sa-er-zäh-lung pro-sec-co pro-ta-go-nist pro-te-in
+pro-test-be-we-gung pro-vinz pro-zent-satz pro-zess pro-zes-sor prunk-vol-ler prunk-vol-les
+prä-fe-renz prü-fung prü-gel psy-chi-scher pu-blic pu-der pull-over pul-ver pul-ver-för-mi-ge
+punk-te pus-ten päd-ago-gisch päpst-li-cher qua-dra-ti-schen qua-drat-me-ter qua-drat-me-tern
+qua-li-fi-ziert quan-ti-tät queck-sil-ber quer-stan-ge quet-schen ra-des ra-dio ra-dio-ak-ti-ver
+ra-send rat-schlag raub-fisch raub-tier raub-vo-gel rau-chen rauch-fang re-ak-ti-on re-a-li-sier-bar
+re-chen re-cher-che rech-nen rech-ner rech-tens rech-ter rechts-an-walt recht-schreib-schwä-che
+recht-spre-chung rechts-wis-sen-schaft re-den re-gel-mä-ßi-ger re-gel-ver-stoß re-gen-bo-gen-haut
+reg-gae re-gi-on re-gi-o-nal-ex-press re-gis-ter-rei-ter rei-fe-prü-fung rei-se-kos-ten rei-zend
+re-la-ti-ons re-li-gi-ös renn-stre-cke re-pro-duk-ti-on re-pu-blik re-pu-ta-ti-on re-sis-tent
+re-sour-ce re-spekt re-spek-tie-ren re-sul-tat re-sü-mee ret-tungs-wa-gen re-vo-lu-ti-o-när
+re-vol-ver rhein-land rhyth-mi-scher rhyth-mus ri-bo-nu-kle-in-säu-re rich-tig rich-tung rie-men
+rie-se rin-ne riss-för-mi-ge ro-bert roh-ma-te-ri-al rol-le rol-len-spiel ro-tes rot-ton rou-ti-ne
+roy-al ru-he-stand ru-hig ruhr-ge-biet ru-i-niert run-des rund-funk rund-funk-ge-sell-schaft
+rund-ge-schlif-fe-ner rund-li-che rund-tanz russ-land russ-lands rut-schig räum-lich räum-li-che
+rö-mi-scher rü-ben-ge-wächs rü-ckens rück-sei-te rück-stand rück-stoß-an-trieb saar-land saat-gut
+sa-che sa-chen sach-sen sach-ver-stän-di-ger saf-ti-ge sa-gen sa-gen-we-sen sah-ne
+sai-ten-in-stru-ment sal-be sal-zi-ger sal-zi-ges sa-ma-ri-ter samm-lung sanf-ter sa-ti-re
+satz-zei-chen sau-di schach-fi-gur schach-tel schach-zug scha-den scha-den-freu-de schafs-fell
+scha-lar-ti-ges scha-le schall-plat-te schal-ter schal-tung schau-keln schau-spie-ler schei-be
+scherz-haft schick-sal schieds-ge-richt schie-ne schie-nen-er-satz-ver-kehr schie-nen-fahr-zeug
+schif-fe schiffs-vor-der-teil schlaf-an-zug schlaf-be-dürf-tig schla-fend schla-gen schlag-tech-nik
+schlag-wort schlech-te schlei-fe schlep-pend schleu-dern schlit-ten schläf-rig schlä-ge schlä-ger
+schlüs-sel schmack-haft schma-ler schma-les schma-rot-zer schmer-zes schmet-ter-ling schmie-ren
+schmie-ri-ge schmuck-stück schmü-cken-des schnee-hüt-te schnick-schnack schnit-zer schot-ter
+schot-ti-scher schott-land schre-cken schreib-tisch schrift-art schrift-li-che schrift-stel-ler
+schrift-werk schrift-zei-chen schrä-ge schräg-la-ge schub-la-de schul-den schul-lei-ter schul-no-te
+schuss-waf-fe schwanz-lurch schwa-rz schwar-ze schwar-zer schwe-ben schwei-gen schwein-chen
+schwei-zer schwei-ze-ri-sche schwer-fäl-lig schwer-lich schwer-wie-gend schwer-wie-gen-de
+schwie-ri-ge schwie-rig-keit schwie-rig-kei-ten schwimm-be-cken schwim-men schwim-men-der
+schwimm-stil schwä-che schä-del schä-fer schä-fer-hund schön-heit schöp-fer schöpf-löf-fel schüs-sel
+schüt-zen-de sechs-te se-cu-ri-ty see-leu-te see-li-scher se-hen sei-end sei-ner-zeit seis-mi-sche
+sei-te sei-ten-an-sicht selbst-be-wusst selbst-wert-ge-fühl sel-ten senk-rech-te sen-kung sen-se
+se-quenz se-rie ser-ver-sei-ti-ge si-bi-ri-en sicht-wei-se sie-ben sie-ger sil-hou-et-te sing-vo-gel
+sinn-bild sin-nes-or-gan sinn-lo-ses si-tua-ti-on si-zi-li-a-ni-scher skan-da-lö-ses
+skan-di-na-vi-sche skat-spiel ski-ver-band skript-spra-che skulp-tur sol-che sol-da-ten so-li-de
+so-lis-tisch son-der-zah-lung son-nen-gott son-nen-sys-tems sonn-tag sorg-fäl-tig sow-jet-uni-on
+so-zi-al-de-mo-kra-ten so-zi-a-le so-zi-al-ge-setz-buch spal-te spa-ni-sche spa-ni-schen
+spaß-ma-cher spei-chel spei-cher spei-cher-me-di-um spei-se spei-se-kar-te spei-sen spei-se-saal
+spek-ta-kel spen-de spen-der spe-zi-el-le spe-zi-el-les sphä-re spie-gel-bild spiel-art spie-len
+spie-ler spiel-feld-tren-nung spiel-fi-gur spiel-kar-te spiel-klas-se spiel-raum spiel-stein
+spiel-ver-ei-ni-gung spiel-zeit spi-ri-tuo-se spi-ri-tus spit-ze spit-zel split-ter spo-ren-pflan-ze
+sport-art sport-boot sport-club sport-ler sport-lich sport-platz sport-ver-ein spra-che sprach-lich
+spre-chend sprech-ge-sang spä-te-ren staats-bür-ger staats-ober-haupt staats-si-cher-heit
+staats-streich sta-chel-häu-ti-ges sta-che-li-ger stadt-teil stan-dard stan-dar-di-sier-te
+stand-haft stand-ort star-ke star-ker star-kes sta-ti-on statt-hal-ter ste-chen-des ste-hen-blei-ben
+ste-hend ste-hen-des stei-er-mark stei-le stein-block stein-frucht stel-le stel-len-wei-se
+stell-ver-tre-ter stem-pel stern-bild steu-ern steu-e-rung stich-wort stil-le still-schwei-gen
+stimm-ab-ga-be stim-men stim-mung stock-wer-ken stoff-men-ge stol-len stop-fen stopp-sig-nal
+straf-fer straf-ge-setz-buch straf-pro-zess-ord-nung straf-tat strah-lend strahl-trieb-werk stra-ße
+stra-ßen-bahn stra-ßen-ver-kehrs-ge-setz stre-ben stre-cke stre-cken-ab-schnitt strei-chen strei-fen
+streit-kräf-te stren-ge strom-aus-fall struk-tu-rier-te strö-mung stu-fe stun-den stun-den-ge-bets
+städ-te stär-ke sub-kul-tur sub-stan-tiv sub-stanz sum-me su-per-la-tiv sym-bol sym-bol-träch-ti-ge
+sym-po-si-um syn-ode sy-ri-en sys-tem säch-li-ches sämt-li-che sät-zen säu-ge-tier süd-ame-ri-ka
+süd-ame-ri-ka-ni-scher süd-asi-en süd-frank-reich süd-ko-rea süd-li-chen süd-ost-asia-ti-sche
+süd-ost-asi-en süd-ost-eu-ro-pa süd-ost-eu-ro-pä-i-scher süd-süd-west süd-ti-rol süd-wes-ten
+süd-west-eu-ro-pa süd-west-rund-funk sü-ßes ta-bel-le ta-ge-buch ta-ges-ge-schäft
+ta-ges-ord-nungs-punkt ta-ges-zeit takt-schlag ta-len-tiert tanz-stil tap-fer ta-sche ta-ten-los
+tat-sa-che ta-xo-no-mi-sche tech-nik teil-aus-druck teil-be-trag teil-chen teil-nah-me te-le-fo-nat
+te-le-fon-hö-rer tem-pe-ra-tur tem-po ten-nis te-qui-la ter-min-ge-schäft ter-min-ka-len-der
+ter-ri-to-ri-um te-xas tex-ti-les tex-til-fa-ser tex-ti-lie text-sor-te text-stel-le text-vor-la-ge
+thai-land the-ke the-o-re-ti-sche tho-rax thü-rin-gen ti-cket tie-fe tie-fer tie-fes tief-land
+tie-re tie-ren tie-res tier-fell tier-fu-ßes tier-gar-ten tier-kreis-zei-chen tier-kör-per tier-laut
+tier-welt tipp-feh-ler ti-tel to-ben toi-let-te ton-ge-schlecht ton-lei-ter tor-hü-ter tos-ka-na
+to-ter to-xisch trag-bal-ken tra-gen trai-ner trans-ak-ti-ons-num-mer trans-for-ma-ti-on
+trans-pa-rent trans-pa-ren-tes trans-por-tie-ren trau-rig-keit tref-fer tren-nen tren-nungs-spalt
+tre-sen tre-sor tri-bu-nal trich-ter tri-kot tri-ni-tro-to-lu-ol trink-ge-fäß tri-umph tri-um-phes
+tro-cken-heit trop-fen trotz-dem tru-bel trup-pen-schau trüm-mer tu-ber-ku-lo-se tu-ne-si-ens
+turn-ge-rät ty-ran-nei tä-tig-keit tö-nen töp-fer-ma-te-ri-al tür-ki-sches ul-tra-kurz-wel-le
+um-bri-en um-dre-hen um-gangs-spra-che um-ge-be-nes um-ge-bung um-ge-leg-te um-ge-stal-tung
+um-grenz-ter um-hang um-her-lau-fen um-hül-lung um-klei-de um-lauf-bahn um-satz-steu-er
+um-satz-steu-er-ge-setz um-welt-bun-des-amt un-an-ge-nehm un-an-ge-neh-mer un-be-ding-tes
+un-be-grenzt un-be-hol-fen un-be-kannt un-be-kann-ter un-be-kann-tes un-be-weg-lich un-ent-gelt-lich
+un-ent-gelt-li-che un-ent-schie-den un-er-fah-ren un-ge-bun-den un-ge-fähr un-ge-krümm-te
+un-ge-ni-ert un-ge-recht un-ge-stüm un-ge-wöhn-lich un-ge-zwun-ge-ne un-glück un-güns-tig uni-form
+uni-on uni-ver-sum un-kon-trol-lier-tes un-mit-tel-ba-rer un-ord-nung un-par-tei-ischer un-sinn
+un-ten un-ter un-ter-be-griff un-ter-bre-chung un-ter-füh-rung un-ter-ge-schoss un-ter-hal-tung
+un-ter-ho-se un-ter-kunft un-ter-neh-men un-ter-neh-mung un-ter-of-fi-zier un-ter-rich-ten
+un-ter-richts-fach un-ter-schied-lich un-ter-stüt-zen un-ter-stüt-zend un-ter-stüt-zung
+un-ter-su-chung un-ter-welt un-ver-mischt un-ver-mit-telt un-ver-schmutzt un-ver-schämt
+un-ver-züg-lich un-wohl un-über-leg-te ur-he-ber-rechts-ge-setz ur-laub ur-sa-che ur-sprung
+ur-sprungs-ort uti-li-ty va-ku-um va-ter ve-ge-ta-ti-on ve-hic-le ve-ne-ti-en ver-ab-re-dung
+ver-an-stal-ten ver-an-stal-tung ver-ant-wort-li-che ver-beu-gung ver-bin-dung ver-blüfft ver-bo-ten
+ver-brauch ver-bre-cher ver-bren-nungs-rück-stand ver-bun-den-heit ver-dau-ung ver-ein
+ver-ein-bar-te ver-ei-ni-gung ver-fas-sungs-ur-kun-de ver-fol-gung ver-füg-ba-rer ver-füh-ren
+ver-gan-gen ver-gel-tung ver-gnü-gen ver-go-re-ner ver-gü-tung ver-hei-ra-tet ver-hol-zen-de
+ver-häng-nis ver-hüll-ter ver-kauf ver-kaufs-stel-le ver-kehrs-am-pel ver-kehrs-mit-tel
+ver-knüp-fung ver-kör-pern ver-kür-zen ver-lan-gen ver-lang-sa-men ver-las-sen ver-let-zen
+ver-lo-cken-de ver-lo-ren ver-mitt-ler ver-mu-ten ver-nunft ver-nünf-tig ver-ord-nung ver-pa-ckung
+ver-rich-tung ver-rä-ter ver-rückt ver-samm-lungs-ort ver-schluss ver-schmel-zung ver-schwie-gen
+ver-schwom-men ver-schö-nern ver-sor-gung ver-stand ver-ste-hens ver-stor-ben ver-stär-kung
+ver-tei-di-gung ver-tie-fung ver-trau-lich ver-tre-tung ver-ur-sacht ver-we-sen-der ver-wun-dert
+ver-zeich-nis ver-zei-hung ver-zie-rung vi-de-o-spiel vie-le vie-len vie-ler viel-fäl-tig viel-zahl
+vier-te vi-et-na-me-si-sches vi-o-lett vi-ren vi-si-te vi-ta-li-tät vo-gel vo-gel-art volks-ar-mee
+volks-ei-ge-ner volks-fest volks-grup-pe volks-hoch-schu-le volks-par-tei volks-zäh-lung
+voll-stän-dig voll-tref-fer voll-ver-samm-lung vor-aus vor-der-asi-en vor-der-sei-te vor-fahr
+vor-fah-re vor-füh-rung vor-gang vor-ge-hens-wei-se vor-ge-setz-ter vor-ge-tra-ge-nes vor-han-de-nes
+vor-her-seh-ba-re vor-komm-nis vor-lie-be vor-läu-fer vor-rat vor-schrift vor-se-gel vor-sicht
+vor-sprung vor-stadt vor-ste-her vor-stel-lung vor-teil vor-wand vor-weg vor-wort vor-wärts
+vor-zei-chen vul-ka-ni-sches völ-lig wa-chol-der waf-fe waf-fen wa-gen wahr-neh-men wahr-schein-lich
+wahr-zei-chen wan-ge wan-ne wap-pen-kun-di-ger wap-pen-tier was-ser was-ser-be-cken
+was-ser-fahr-zeug was-ser-geist was-ser-lauf was-ser-vo-gel wech-sel wech-sel-ba-re weg-fah-ren
+weg-neh-men weib-li-che weib-li-cher weib-li-ches wei-ches weih-nachts-zeit wein-glas wein-stock
+wei-se wei-te-ren wei-ter-füh-ren-de weit-ge-hend weiß-brot wel-chem
+welt-ge-sund-heits-or-ga-ni-sa-ti-on welt-meis-ter-schaft welt-weit we-nig wer-den wer-ke werk-stoff
+werk-zeug wert-lo-ses we-sen west-afri-ka west-deut-scher wes-ten west-eu-ro-pa west-fa-len
+wes-we-gen wett-be-werb wet-ter-dienst wett-lauf wett-streit wich-ti-ge wich-tig-keit wi-der-wil-len
+wi-der-wär-tig wi-der-wär-ti-ges wie-der-auf-bau wie-der-ein-glie-de-rung wie-der-holt
+wie-der-käu-en-der wie-der-käu-er wil-de wild-kat-ze will-kür-lich wind-stoß wir-ken-des wirk-lich
+wir-kung wir-kungs-grad wirt-schafts-raum wit-te-rung wo-chen-en-de wo-durch wo-für wohl-wol-lend
+woh-nen wohn-ge-biet wohn-ort wohn-sit-zes woh-nung wohn-zim-mer wu-che-rung wun-der-voll
+wunsch-bild wur-de wur-zel-lo-se wäh-len wäh-rung wäh-rungs-ein-heit wäh-rungs-fonds wäl-dern
+wärms-te wäss-rig wäss-ri-ger wör-ter-buch wört-li-che wün-schen wür-de wür-di-gen wür-fel
+würt-tem-berg wür-ze wür-zi-ge york-shire zah-len zah-len-de zah-len-glücks-spiel zah-len-wert
+zahl-rei-che zah-lungs-mit-tel zahn-er-satz zau-ber zau-be-rer zau-bern zei-chen zei-gend zei-le
+zeit-ab-schnitt zeit-al-ter zei-tig zeit-lich zeit-li-che zeit-punkt zeit-raum zeit-span-ne
+zei-tungs-mel-dung zel-ten zen-ti-me-ter zen-tral zen-tral-ame-ri-ka zen-tral-asi-en zen-tral-bank
+zen-tra-ler zen-trum ze-re-mo-nie zie-hen-de ziel-vor-rich-tung zier-strauch zi-ga-ret-te
+zir-ku-lie-ren-de zol-len zu-be-rei-te-te zu-be-rei-te-tes zucht-form zu-flucht zu-ge-wand-te
+zu-hau-se zu-kunft zu-mu-ten zupf-in-stru-ment zu-rück-hal-tend zu-sam-men-bruch zu-sam-men-fas-sung
+zu-sam-men-ge-fasst zu-sam-men-kunft zu-sam-men-schluss zu-sam-men-stel-lung zu-sam-men-zäh-lung
+zu-satz zu-satz-pro-gramm zu-spruch zu-stand zu-stel-lung zu-stim-mung zu-sätz-lich zu-sätz-li-che
+zu-sätz-li-cher zu-ver-sicht zu-wachs zu-wen-dung zwei-er zwei-fels-frei zwei-gen zwei-heit
+zwei-kampf zwei-tes zwerg-pla-net zwick-müh-le zwi-schen zwölf-te zy-lin-der zü-gi-gen ägyp-tens
+äl-te-re äl-te-rer äl-te-res äl-tes-tes ängst-lich är-ger är-mel äu-ße-re äu-ßerst äu-ße-rung
+öf-fent-li-che öf-fent-li-cher öf-fent-li-ches öff-nen öff-nung ös-ter-reich ös-ter-reichs
+öst-li-chen über-bleib-sel über-ein-stim-men über-fall über-fluss über-flüs-sig über-lie-fe-rung
+über-mit-teln über-mit-tel-tes über-prü-fung über-ra-schung über-rei-chen über-schrift über-schuss
+über-schwem-mung über-tref-fen üb-ler üb-ri-gen`.split(/\s+/)) {
+  const parts = word.split('-');
+  breaks.set(parts.join(''), parts.slice(0, -1).map(part => part.length));
+}
 
 // The only moving surface is the square inside #window. Positions are in
 // CSS pixels relative to the window. Save its centre in puzzle coordinates.
