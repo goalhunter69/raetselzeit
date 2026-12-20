@@ -55,6 +55,11 @@ h1,.scene h2,dialog h2 {font:680 clamp(32px,9.3vw,60px)/1.07 'Fraunces',serif;le
 .actions button {flex:1}
 button.primary,#start {background:var(--main);color:white;border-color:var(--main)}
 #start {width:min(90%,325px);font-size:18px;height:56px;margin-bottom:auto;box-shadow:0 5px 16px #11383218}
+#repeatNotice {display:flex;align-items:center;gap:12px;width:min(90%,325px);margin:-8px 0 16px;
+  padding:11px 15px;border:1px solid #efd49a;border-radius:12px;background:#fff3d8;
+  text-align:left;font-size:14px;line-height:1.4}
+#repeatNotice .icon {color:var(--main);width:24px;height:24px}
+#repeatTitle {display:block;font-size:15px}
 #storageNotice,noscript {font-size:14px;max-width:340px;margin:12px auto}
 
 main {flex:1;min-height:0;display:grid;grid-template-columns:min(56vw,100dvh - 223px,760px) min(33vw,390px);
@@ -234,6 +239,12 @@ pre {font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
   .answer {margin-top:8px;padding:5px}
   #summary {margin-top:8px}
 }
+@media(max-height:580px) {
+  #intro:has(#repeatNotice:not([hidden])) {padding-top:8px}
+  #intro:has(#repeatNotice:not([hidden])) h1 {font-size:max(32px,min(9.3vw,8dvh))}
+  #intro:has(#repeatNotice:not([hidden])) .facts {margin:9px 0 12px}
+  #repeatNotice {margin:0 0 10px;padding-block:6px}
+}
 @media(max-height:635px) and (min-width:520px) {
   body.playing header {display:none}
   main,.typing main {display:grid;width:100%;grid-template-columns:55% 41%;gap:2%;align-items:stretch;grid-template-rows:minmax(0,1fr);padding:4px 0;justify-content:center}
@@ -365,6 +376,10 @@ pre {font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 
  <div class="facts"><span><svg class="icon"><use href="#clockIcon"/></svg><span id="initialTime">00:00</span></span>
  <span><svg class="icon"><use href="#wand"/></svg><span id="initialJokers">10 Joker</span></span></div>
+ <div id="repeatNotice" role="status" hidden>
+  <svg class="icon" aria-hidden="true"><use href="#repeat"/></svg>
+  <p><strong id="repeatTitle"></strong>Erstelle jetzt neue Rätsel.</p>
+ </div>
  <button id="start" class="primary" disabled><svg class="icon"><use href="#playIcon"/></svg><span id="startLabel">Rätsel starten</span></button>
  <p id="storageNotice" hidden>Der Browser kann deinen Spielstand nur bis zum Schließen oder Neuladen behalten.</p>
  <noscript>Öffne den Link in Safari oder Chrome mit aktiviertem JavaScript.</noscript>
@@ -877,6 +892,17 @@ const berlin = new Intl.DateTimeFormat('sv-SE', {
 export function today(date = new Date()) {
   const parts = Object.fromEntries(berlin.formatToParts(date).map(p => [p.type, p.value]));
   return [parts.year, parts.month, parts.day].join('-');
+}
+
+// Only warn on dated puzzles, never during the repeating reserve or a blind trial.
+export function repeatCountdown(day, calendar) {
+  if (!calendar?.[day]) return 0;
+  const date = new Date(day);
+  for (let days=1; days<=10; days++) {
+    date.setUTCDate(date.getUTCDate()+1);
+    if (!calendar[date.toISOString().slice(0,10)]) return days;
+  }
+  return 0;
 }
 
 // The Berlin civil date is already known. Calendar arithmetic in UTC avoids DST offsets.
@@ -1818,6 +1844,9 @@ function newDay() {
     try { localStorage.removeItem(storageKey); } catch { storageOK=false; }
   }
   $('storageNotice').hidden=storageOK;
+  const remaining=repeatCountdown(day,puzzles.calendar);
+  $('repeatNotice').hidden=!remaining;
+  $('repeatTitle').textContent=remaining ? 'Wiederholung in '+remaining+(remaining===1?' Tag':' Tagen') : '';
   for (const date of document.querySelectorAll('.date')) date.textContent=trial ? trial.title : writtenDay.format(new Date());
   $('initialTime').textContent=formatTime(game.elapsed);
   $('initialJokers').textContent=game.jokers+' Joker';
